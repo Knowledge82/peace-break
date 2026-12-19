@@ -1,47 +1,69 @@
-// Entry point. For now: a placeholder that proves the build and the
-// configuration work. Real screens arrive in milestone M1 (docs/05-roadmap.md).
+// Entry point: load the stages, pick the backend, start the app.
 
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app/app.dart';
+import 'app/providers.dart';
 import 'core/env.dart';
+import 'data/fake/fake_backend.dart';
+import 'data/stage_catalog.dart';
 
-void main() {
-  runApp(const PeaceBreakApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // The game is designed for portrait; rotation would resize the field.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
+  final catalog = await StageCatalog.load(rootBundle);
+
+  if (Env.useSupabase) {
+    // Real backend: milestone M2+. Until then, say it clearly instead of
+    // silently running on the fake.
+    runApp(const _ConfigErrorApp(
+        'BACKEND=supabase is not implemented yet. Use BACKEND=fake.'));
+    return;
+  }
+
+  final backend = FakeBackend.seeded(
+    password: Env.fakePassword,
+    stages: {
+      for (final s in catalog.all)
+        s.id: StageInfo(name: s.name, maxScore: s.maxScore, maxCoins: s.maxCoins),
+    },
+    // A small delay makes loading states visible, like on a real network.
+    latency: const Duration(milliseconds: 250),
+  );
+
+  runApp(ProviderScope(
+    // Riverpod 3 retries failed providers automatically. We prefer to show
+    // the error with a "Retry" button and let the player decide.
+    retry: (_, _) => null,
+    overrides: [
+      stageCatalogProvider.overrideWithValue(catalog),
+      authRepoProvider.overrideWithValue(backend),
+      profileRepoProvider.overrideWithValue(backend),
+      progressRepoProvider.overrideWithValue(backend),
+      shopRepoProvider.overrideWithValue(backend),
+      leaderboardRepoProvider.overrideWithValue(backend),
+    ],
+    child: const PeaceBreakApp(),
+  ));
 }
 
-class PeaceBreakApp extends StatelessWidget {
-  const PeaceBreakApp({super.key});
+class _ConfigErrorApp extends StatelessWidget {
+  const _ConfigErrorApp(this.message);
+
+  final String message;
 
   @override
   Widget build(BuildContext context) {
-    final problems = Env.problems;
     return MaterialApp(
-      title: 'Peace Break',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: Colors.deepPurple,
-        brightness: Brightness.dark,
-      ),
       home: Scaffold(
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Not Theme.of(context): this context is ABOVE MaterialApp,
-                // so it would not see our theme yet.
-                const Text('Peace Break', style: TextStyle(fontSize: 32)),
-                const SizedBox(height: 16),
-                Text('Backend: ${Env.backend}'),
-                const SizedBox(height: 8),
-                if (problems.isEmpty)
-                  const Text('Config OK')
-                else
-                  for (final p in problems)
-                    Text(p, style: const TextStyle(color: Colors.orange)),
-              ],
-            ),
+            child: Text(message, textAlign: TextAlign.center),
           ),
         ),
       ),

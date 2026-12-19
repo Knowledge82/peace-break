@@ -8,7 +8,7 @@
 | **Команда** | Валера (клиент: Flutter, Flame, UI) · Izan (бэкенд: Supabase) |
 | **Стек** | Flutter + Flame · Riverpod · go_router · Supabase (PostgreSQL + Auth) |
 | **Платформа** | Android (телефон или эмулятор) |
-| **Статус** | M0 — старт: документация, контракты, домен, фейковый бэкенд |
+| **Статус** | M1 — всё приложение и игра на фейковом бэкенде (ветка `feat/m1-app`) |
 
 ---
 
@@ -21,6 +21,7 @@
 | 03 | [Архитектура клиента](docs/03-arkhitektura.md) | Слои, папки, контракты, путь одной победы через весь код |
 | 04 | [Правила игры и экономики](docs/04-pravila-igry.md) | Жизни, кирпичи, бонусы, очки, монеты, цены, формат уровней |
 | 05 | [Роадмап и чек-лист защиты](docs/05-roadmap.md) | Этапы M0–M6, как работаем вдвоём, вопросы к защите |
+| 06 | [Разбор кода M1](docs/06-razbor-m1.md) | Игра (физика, бонусы), мост с Flame, экран уровня, роутер, экраны |
 | es | [Contrato del backend](docs/es/contrato-backend.md) | Для Izan: схема, RLS, функции RPC, seed, seguridad |
 
 Порядок чтения для нового человека в команде: 01 → 04 → 03 → 02 → контракт.
@@ -31,18 +32,23 @@
 
 ```
 lib/
-  main.dart            точка входа (пока — заглушка, проверяющая конфиг)
+  main.dart            загрузка уровней, выбор бэкенда, ProviderScope
+  app/                 роутер, провайдеры, тема
   core/env.dart        конфиг из --dart-define-from-file (ADR-007)
   domain/              модели, валидаторы, правила, формат уровня (чистый Dart)
   data/
     repositories.dart  интерфейсы для экранов + AppFailure
+    stage_catalog.dart загрузка уровней из assets
     fake/              бэкенд в памяти с 20 игроками (для разработки и тестов)
+  game/                sim.dart (мир игры, чистый Dart) + Flame-рендер
+  features/            auth, menu, stages, shop, inventory, leaderboard, settings
+  widgets/             общие виджеты и тексты ошибок
 assets/stages/         10 уровней в JSON
-test/                  тесты валидаторов, уровней и правил экономики
+test/                  домен, экономика, физика игры, сценарии UI
 scripts/bootstrap.sh   генерирует android/ и ставит пакеты
 ```
 
-Папки `features/`, `game/`, `data/supabase/` появятся на этапах M1–M2.
+Папка `data/supabase/` (настоящий бэкенд) появится позже.
 
 ---
 
