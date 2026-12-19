@@ -22,7 +22,7 @@ flutter create . \
 rm -f test/widget_test.dart
 
 echo "==> Adding packages (latest compatible versions)"
-flutter pub add flame flutter_riverpod go_router supabase_flutter uuid
+flutter pub add material_ui flame flutter_riverpod go_router supabase_flutter uuid
 flutter pub add dev:flutter_lints
 
 if [ ! -f env.json ]; then

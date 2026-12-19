@@ -1,7 +1,7 @@
 // Entry point. For now: a placeholder that proves the build and the
 // configuration work. Real screens arrive in milestone M1 (docs/05-roadmap.md).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/env.dart';
 
