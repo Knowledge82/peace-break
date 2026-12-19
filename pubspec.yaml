@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 0.1.0+1
 
 environment:
-  sdk: ^3.5.0
+  sdk: ^3.12.0
 
 # Third-party packages are added by scripts/bootstrap.sh with `flutter pub add`,
 # so they get the latest compatible versions on YOUR machine. pubspec.lock is
