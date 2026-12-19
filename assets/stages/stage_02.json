@@ -1,0 +1,12 @@
+{
+  "id": 2,
+  "name": "Primer ladrillo",
+  "ballSpeed": 1.0,
+  "powerUpChance": 0.2,
+  "grid": [
+    "1111111",
+    "1111111",
+    "1111111",
+    ".11111."
+  ]
+}

@@ -1,0 +1,23 @@
+name: peace_break
+description: "Peace Break — brick breaker with auth, shop and leaderboard (42 Mobile)."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.5.0
+
+# Third-party packages are added by scripts/bootstrap.sh with `flutter pub add`,
+# so they get the latest compatible versions on YOUR machine. pubspec.lock is
+# committed: everyone (and the evaluators' build) uses the exact same versions.
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/stages/
